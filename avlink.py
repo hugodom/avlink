@@ -272,21 +272,28 @@ def get_link_targets(doc, link_entities):
         "sl8-14": 781,
         "sl9-28": 792,
         "sl9-76": 804,
-        "was stick": link_targets["was sticks of set"],
-        "was sticks": link_targets["was sticks of set"],
-        "acolyte’s was stick": link_targets["was sticks of set"],
-        "deacon’s was stick": link_targets["was sticks of set"],
-        "pontifex’s was stick": link_targets["was sticks of set"],
-        "varumani": link_targets["varumani, bestial"],
-        "varuda": link_targets["varuda, primitive"],
-        "keqemander": link_targets["demon, keqemander"],
-        "keqemandri": link_targets["demon, keqemander"],
-        # TODO: We could perhaps generalise this. When generating plural forms
-        # we could look for "X of Y" and generate "plural(X) of Y" as an extra
-        # name.
-        "tears of kauket": link_targets["tear of kauket"],
-        "spear of arden": link_targets["the ebon spear"],
     }
+
+    # These aliases resolve to entity targets, which only exist when entity
+    # linking is enabled. Adding them unconditionally makes --no-entities fail
+    # with a KeyError.
+    if link_entities:
+        link_targets |= {
+            "was stick": link_targets["was sticks of set"],
+            "was sticks": link_targets["was sticks of set"],
+            "acolyte’s was stick": link_targets["was sticks of set"],
+            "deacon’s was stick": link_targets["was sticks of set"],
+            "pontifex’s was stick": link_targets["was sticks of set"],
+            "varumani": link_targets["varumani, bestial"],
+            "varuda": link_targets["varuda, primitive"],
+            "keqemander": link_targets["demon, keqemander"],
+            "keqemandri": link_targets["demon, keqemander"],
+            # TODO: We could perhaps generalise this. When generating plural
+            # forms we could look for "X of Y" and generate "plural(X) of Y" as
+            # an extra name.
+            "tears of kauket": link_targets["tear of kauket"],
+            "spear of arden": link_targets["the ebon spear"],
+        }
 
     # Scan through the link targets to find missing areas. We infer that if
     # there is an area X-n, there should also be an area X-(n-1) as long as
