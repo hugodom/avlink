@@ -603,6 +603,13 @@ MAP_PAGE_OFFSETS: dict[str, tuple[float, float]] = {
 }
 
 
+# Pages of the maps PDF that map_links.txt has no coordinates for. They are
+# inserted anyway so the linked PDF holds the complete atlas -- they get
+# bookmarks like any other map, just no clickable area numbers. 1-based, as
+# printed by a viewer.
+EXTRA_MAP_PAGES = [4, 5, 6, 12, 40, 41, 42, 43, 44, 45, 46, 47, 48]
+
+
 def add_maps_links(doc, maps_doc, map_links_filename, link_targets):
     doc_toc = doc.get_toc()
     if any(l == 1 and t == "Maps" for (l, t, _) in doc_toc):
@@ -610,7 +617,9 @@ def add_maps_links(doc, maps_doc, map_links_filename, link_targets):
         return
 
     map_links = parse_map_links(map_links_filename)
-    src_page_nos = sorted(map_links.keys())
+    src_page_nos = sorted(
+        set(map_links.keys()) | {p - 1 for p in EXTRA_MAP_PAGES}
+    )
 
     orig_page_count = doc.page_count
     for pno in src_page_nos:
@@ -658,7 +667,10 @@ def add_maps_links(doc, maps_doc, map_links_filename, link_targets):
         iw, ih = img_info["width"], img_info["height"]
 
         # Derive page offset from the first entry's area prefix.
-        entries = map_links[src_page_no]
+        entries = map_links.get(src_page_no)
+        if not entries:
+            # One of EXTRA_MAP_PAGES: inserted, but nothing to link.
+            continue
         page_area_prefix = entries[0][0]
         page_dx, page_dy = MAP_PAGE_OFFSETS.get(page_area_prefix, (0.0, 0.0))
 
