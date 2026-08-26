@@ -1,5 +1,12 @@
 # avlink
 
+> **This is a fork of [orodley/avlink](https://github.com/orodley/avlink) by Owen
+> Rodley**, whose work this is built on -- the linking engine, the map hotspot
+> coordinates and the disambiguation index are all theirs. This fork adds two
+> bug fixes and a companion script; see [Changes in this
+> fork](#changes-in-this-fork). Everything remains under the original MIT
+> licence.
+
 `avlink` is a Python script which adds hyperlinks to a _Halls of Arden Vul_ PDF.
 It scans the document for references to areas, entities, and other elements, and
 creates clickable links to their respective locations within the PDF.
@@ -38,6 +45,24 @@ the [Releases](https://github.com/orodley/avlink/releases) section of this
 repository. Once obtained you can drag your PDF onto the `avlink.exe`
 executable, and it will create the linked PDF.
 
+### Maps in a second window
+
+Following a link inside the linked PDF navigates the window you are in, so
+clicking an area number on a map takes the map off screen. `maps_companion.py`
+builds a separate maps-only PDF that uses "remote go-to" links instead, which
+readers open in a *different* window:
+
+```bash
+./maps_companion.py 'Halls of Arden Vul.pdf' 'Maps of Arden Vul.pdf'
+```
+
+Keep that file open alongside the linked book and clicking an area on a map
+moves only the book's window, leaving the map where it is. Verified with macOS
+Preview. The links record a relative filename, so the companion has to sit in
+the same folder as the linked book, and the linked book has to keep its name.
+Pass `--no-entities` if you linked the book that way, so both agree on which
+areas exist.
+
 ## Disambiguation index
 
 `area_index.txt` resolves the ambiguous "is `1-4` an area or a number?" cases.
@@ -62,3 +87,22 @@ LLM, keeping a link only when **both** agree it's a reference. On a
 150-occurrence hand-labelled sample this raised link precision from 0.89 to 0.97
 while holding recall at ~0.99. The decisions are baked into the file, so running
 `avlink` needs no LLM and keeps its only real dependency on PyMuPDF.
+
+## Changes in this fork
+
+* **Fix a crash when `--no-entities` is passed.** `get_link_targets` built its
+  hard-coded alias table with entries like `"varumani": link_targets["varumani,
+  bestial"]`, looked up unconditionally. Those keys only exist when entity
+  linking is on, so `--no-entities` always died with a `KeyError` before
+  linking anything. The entity aliases are now added only when entities are
+  being linked.
+
+* **Insert the maps that have no hotspot coordinates.** `add_maps_links` only
+  inserted map pages listed in `map_links.txt`, so thirteen maps were left out
+  of the linked PDF entirely: the world map, both Burdock's Valley maps, the
+  side view, the two Thicket maps, the Tomb of Kallia / New Forest sheet and
+  the six NF- location maps. They are now appended and bookmarked like any
+  other map, just without clickable area numbers, so the linked book holds the
+  complete atlas.
+
+* **Add `maps_companion.py`**, described above.
